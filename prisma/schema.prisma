@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Tamano {
+  CHICO
+  MEDIANO
+  GRANDE
+}
+
+enum EstadoPaquete {
+  PENDIENTE
+  EN_CAMINO
+  ENTREGADO
+}
+
+model Repartidor {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  nombre    String
+  telefono  String?
+  zona      String?
+  turno     String?
+  lat       Float?
+  lng       Float?
+  paquetes  Paquete[]
+}
+
+model Paquete {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  codigo        String
+  direccion     String
+  destinatario  String
+  tamano        Tamano
+  estado        EstadoPaquete @default(PENDIENTE)
+  lat           Float
+  lng           Float
+  orden         Int
+
+  repartidorId  String?      @db.ObjectId
+  repartidor    Repartidor?  @relation(fields: [repartidorId], references: [id])
+
+  @@index([repartidorId, orden])
+}
